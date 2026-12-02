@@ -211,7 +211,7 @@ async def handle_conversational_reply(
               "content": f"{context_block}User message: {user_text}",
           },
       ],
-      max_tokens=90,
+      max_tokens=250,
   )
   return completion.choices[0].message.content.strip()
 
