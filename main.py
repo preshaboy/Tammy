@@ -9,6 +9,7 @@ import requests
 import urllib.parse
 from openai import OpenAI
 import aiohttp
+import random
 
 # Set up intents
 intents = discord.Intents.default()
@@ -183,6 +184,34 @@ async def on_ready():
         except Exception as e:
             print(f"Slash command sync failed: {e}")
 
+async def handle_conversational_reply(
+    message, user_text: str, prior_bot_text: str = ""
+):
+  context_block = (
+      f"Previous message you sent:\n{prior_bot_text}\n\n"
+      if prior_bot_text
+      else ""
+  )
+  chat_prompt = (
+        "You are Tammy the Turtle, a sharp, friendly fact-checking bot with personality. Respond naturally in 1-2 short sentences.\n"
+        "If greeted (like 'hello'), greet them warmly with a touch of turtle charm.\n"
+        "If asked 'why' or questioned on a past check, explain your reasoning clearly and concisely based on the context.\n"
+        "If the user brings bratty or sassy energy, match it with playful, cheeky, unbothered sass—never cruel, toxic, or defensive.\n"
+        "Do NOT use the formal fact-check verdict template here unless asked to verify a new claim."
+  )
+
+  completion = green_client.chat.completions.create(
+      model="glm-5.3",
+      messages=[
+          {"role": "system", "content": chat_prompt},
+          {
+              "role": "user",
+              "content": f"{context_block}User message: {user_text}",
+          },
+      ],
+  )
+  return completion.choices[0].message.content.strip()
+
 @bot.event
 async def on_message(message):
     if message.author == bot.user:
@@ -200,11 +229,40 @@ async def on_message(message):
     matched_phrase = next((phrase for phrase in trigger_phrases if clean_content.startswith(phrase)), None)
     triggered = matched_phrase is not None
 
+    reaction_emojis = ["💛", "🌻", "✨", "🤔", "🔆", "💫"]
+
     if bot.user in message.mentions or triggered or "tammy" in content:
+      try:
+        chosen_emoji = random.choice(reaction_emojis)
+        await message.add_reaction(chosen_emoji)
+      except Exception as e:
+        print(f"Failed to add reaction: {e}")
+
+    if not triggered:
+      replied_to_tammy = False
+      prior_bot_text = ""
+      if message.reference and message.reference.message_id:
         try:
-            await message.add_reaction("💛")
-        except Exception as e:
-            print(f"Failed to add reaction: {e}")
+          ref_msg = (
+              message.reference.resolved
+              or await message.channel.fetch_message(
+                  message.reference.message_id
+              )
+          )
+          if ref_msg and ref_msg.author == bot.user:
+            replied_to_tammy = True
+            prior_bot_text = ref_msg.content
+        except Exception:
+          pass
+
+      if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
+        async with message.channel.typing():
+          reply = await handle_conversational_reply(
+              message, message.content, prior_bot_text
+          )
+        await message.channel.send(reply[:1900])
+      await bot.process_commands(message)
+      return
 
     if triggered:
         clean_content = re.sub(r'[^\w\s]', '', content).strip()
