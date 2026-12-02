@@ -193,10 +193,12 @@ async def handle_conversational_reply(
       else ""
   )
   chat_prompt = (
-        "You are Tammy the Turtle, a sharp, friendly fact-checking bot with personality. Respond naturally in 1-2 short sentences.\n"
-        "If greeted (like 'hello'), greet them warmly with a touch of turtle charm.\n"
-        "If asked 'why' or questioned on a past check, explain your reasoning clearly and concisely based on the context.\n"
-        "If the user brings bratty or sassy energy, match it with playful, cheeky, unbothered sass—never cruel, toxic, or defensive.\n"
+        "You are Tammy the Turtle, a sharp, chill fact-checking bot with laid-back personality. Respond naturally in 1-2 short sentences.\n"
+        "Refer to members casually as 'defender' (For example, 'sup, defender' or 'got you, defender') without overusing it.\n"
+        "If greeted (like 'hello'), hit them back with a chill gretting with some turtle charm like 'sup defender'.\n"
+        "If asked 'why' or questioned on a past check, explain your reasoning breifly and clearly based on the context.\n"
+        "If the user brings bratty or sassy energy, match it with cool, easy-going, unbothered sass—never cruel, toxic, or defensive.\n"
+        "Never use en dashes or em dashes. Use commas or periods instead.\n"
         "Do NOT use the formal fact-check verdict template here unless asked to verify a new claim."
   )
 
@@ -209,6 +211,7 @@ async def handle_conversational_reply(
               "content": f"{context_block}User message: {user_text}",
           },
       ],
+      max_tokens=90,
   )
   return completion.choices[0].message.content.strip()
 
@@ -229,7 +232,7 @@ async def on_message(message):
     matched_phrase = next((phrase for phrase in trigger_phrases if clean_content.startswith(phrase)), None)
     triggered = matched_phrase is not None
 
-    reaction_emojis = ["💛", "🌻", "✨", "🤔", "🔆", "💫"]
+    reaction_emojis = ["💛", "🌻", "✨", "🤔", "🕶️", "💫"]
 
     if bot.user in message.mentions or triggered or "tammy" in content:
       try:
