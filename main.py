@@ -185,7 +185,7 @@ async def on_ready():
             print(f"Slash command sync failed: {e}")
 
 async def handle_conversational_reply(
-    message, user_text: str, prior_bot_text: str = ""
+    message, user_text: str, prior_bot_text: str = "", member_info: dict | None = None
 ):
   context_block = f"{prior_bot_text}\n\n" if prior_bot_text else ""
 
