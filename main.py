@@ -261,7 +261,7 @@ async def on_message(message):
 
     if not triggered:
       replied_to_tammy = False
-      prior_bot_text = ""
+      replied_context = ""
       if message.reference and message.reference.message_id:
         try:
           ref_msg = (
@@ -270,14 +270,15 @@ async def on_message(message):
                   message.reference.message_id
               )
           )
-          if ref_msg and ref_msg.author == bot.user:
-            replied_to_tammy = True
-            prior_bot_text = ref_msg.content
-          else:
-             replied_context = (
-                 f"Message from {ref_msg.author.display_name} that the user is"
-                 f" replying to:\n{ref_msg.content}"
-             )
+          if ref_msg:
+            if ref_msg.author == bot.user:
+              replied_to_tammy = True
+              replied_context = f"Previous message you sent:\n{ref_msg.content}"
+            else:
+              replied_context = (
+                  f"Message from {ref_msg.author.display_name} that the user is"
+                  f" replying to:\n{ref_msg.content}"
+              )
         except Exception:
           pass
 
