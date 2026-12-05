@@ -187,11 +187,14 @@ async def on_ready():
 async def handle_conversational_reply(
     message, user_text: str, prior_bot_text: str = ""
 ):
-  context_block = (
-      f"Previous message you sent:\n{prior_bot_text}\n\n"
-      if prior_bot_text
-      else ""
-  )
+  context_block = f"{prior_bot_text}\n\n" if prior_bot_text else ""
+
+  member_block = ""
+  if member_info:
+    member_block = (
+        f"Current speaker: {member_info['name']} (ping tag: {member_info['mention']})\n"
+        f"Recent topic with them: {member_info['last_topic'] or 'none yet'}\n\n"
+    )
   chat_prompt = (
         "You are Tammy the Turtle, a sharp, chill fact-checking bot with laid-back personality. Respond naturally in 1-2 short sentences.\n"
         "Refer to members casually as 'defender' (For example, 'sup, defender' or 'got you, defender') without overusing it.\n"
@@ -214,6 +217,21 @@ async def handle_conversational_reply(
       max_tokens=300,
   )
   return completion.choices[0].message.content.strip()
+
+member_memory = {}
+
+def remember_member(message, topic_note: str = ""):
+  user_id = str(message.author.id)
+  existing = member_memory.get(user_id, {})
+  clean_note = " ".join(topic_note.split())[:120] if topic_note else existing.get("last_topic", "")
+
+  member_memory[user_id] = {
+      "name": message.author.display_name,
+      "mention": f"<@{message.author.id}>",
+      "last_topic": clean_note,
+  }
+  return member_memory[user_id]
+
 
 @bot.event
 async def on_message(message):
@@ -255,15 +273,24 @@ async def on_message(message):
           if ref_msg and ref_msg.author == bot.user:
             replied_to_tammy = True
             prior_bot_text = ref_msg.content
+          else:
+             replied_context = (
+                 f"Message from {ref_msg.author.display_name} that the user is"
+                 f" replying to:\n{ref_msg.content}"
+             )
         except Exception:
           pass
 
-      if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
+     if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
+        member_info = remember_member(
+            message, topic_note=replied_context or message.content
+        )
         async with message.channel.typing():
           reply = await handle_conversational_reply(
-              message, message.content, prior_bot_text
+              message, message.content, replied_context, member_info=member_info
           )
-        await message.channel.send(reply[:1900])
+        if reply and reply.strip():
+          await message.channel.send(reply[:1900])
       await bot.process_commands(message)
       return
 
