@@ -281,7 +281,7 @@ async def on_message(message):
         except Exception:
           pass
 
-     if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
+      if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
         member_info = remember_member(
             message, topic_note=replied_context or message.content
         )
