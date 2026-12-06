@@ -270,7 +270,7 @@ async def on_message(message):
         except Exception:
           pass
 
-      if bot.user in message.mentions or "tammy" or "big t" in content or replied_to_tammy:
+      if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
         async with message.channel.typing():
           reply = await handle_conversational_reply(
               message, message.content, replied_context
