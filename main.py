@@ -286,7 +286,7 @@ async def on_message(message):
       if bot.user in message.mentions or "tammy" in content or replied_to_tammy:
         async with message.channel.typing():
           reply = await handle_conversational_reply(
-              message, message.content, replied_context
+              message, message.content, full_context
           )
         if reply and reply.strip():
           await message.channel.send(reply[:1900])
