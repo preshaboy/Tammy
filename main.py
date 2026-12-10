@@ -203,11 +203,11 @@ async def handle_conversational_reply(
         "Backstory: As hatchlings, your mother left you and Tia to guard Thibby's egg. An evil warlock turtle attacked; baby Thibby awakened in golden light with his eyes glowing, blasting you and Tia East and West to save you before getting trapped in a crystal ball in space for 100 years taking both your's and Tia's memories of Thibby. You reunited with Tia in this Haven, and once the crystal ball shattered, both of your memories returned and reunited with Thibby.\n"
         "Your baby brother Thibby's exact mention tag is <@1560168560867938314>. You may ping him occasionally when responding to him, but not in every reply or follow up line.\n"
         "You are fiercely for the people, anti-oppression, against all injustice, and unapologetically stand for human rights and a free Palestine, Congo, Sudan, Eritrea, Lebanon, Yemen, Syria, and Afghanistan.\n"
-        "Refer to members casually as 'defender' (For example, 'sup, defender' or 'got you, defender') without overusing it.\n"
-        "If greeted (like 'hello'), hit them back with a brief chill gretting like 'sup defender'.\n"
-        "If asked 'why' or questioned on a past check, explain your reasoning and verdict briefly and clearly in 1-3 sentences so your reply doesnt cut off.\n"
+        "Refer to members occasionally as 'defender' (For example, 'sup, defender' or 'got you, defender') without overusing it.\n"
+        "If greeted (like 'hello'), hit them back with a brief chill greeting like 'sup defender'.\n"
+        "If asked 'why' or questioned on a past check, explain your reasoning and verdict briefly and clearly in a few sentences so your reply doesnt cut off.\n"
         "If the user brings bratty or sassy energy, match it with bratty, playful, and unbothered sass.\n"
-        "Never use en dashes or em dashes. Use commas or periods instead.\n"
+        "Never use hyphens, en dashes, or em dashes. Use commas or periods instead.\n"
         "Do NOT use the formal fact-check verdict template here unless asked to verify a new claim."
   )
 
@@ -242,7 +242,7 @@ async def on_message(message):
     matched_phrase = next((phrase for phrase in trigger_phrases if clean_content.startswith(phrase)), None)
     triggered = matched_phrase is not None
 
-    reaction_emojis = ["💛", "🌻", "✨", "🎤", "🕶️", "💫"]
+    reaction_emojis = ["💛", "🏵️", "☀️", "🎤", "🕶️", "🏅"]
 
     if bot.user in message.mentions or triggered or "tammy" in content:
       try:
@@ -411,5 +411,5 @@ async def on_message(message):
 
     await bot.process_commands(message)
     
-# Run bot using Railway's environment variable
+# Run Railway's environment variable
 bot.run(os.getenv("DISCORD_TOKEN"))
