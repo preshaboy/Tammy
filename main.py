@@ -248,7 +248,7 @@ async def handle_conversational_reply(
   completion = green_client.chat.completions.create(
       model="glm-5.3",
       messages=messages,
-      tools=tools
+      tools=tools,
       tool_choice="auto",
       max_tokens=500,
   )
