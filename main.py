@@ -10,7 +10,7 @@ import urllib.parse
 from openai import OpenAI
 import aiohttp
 import random
-from zone info import ZoneInfo
+from zoneinfo import ZoneInfo
 
 TAMMY_ID = 1557954041605132390
 THIBBY_ID = 1560168560867938314  
