@@ -1,4 +1,4 @@
-import os
+#import os
 import re
 import collections
 from datetime import datetime, timezone
@@ -195,8 +195,8 @@ async def handle_conversational_reply(
       if prior_bot_text
       else ""
   )
-    today_str = datetime.now(timezone.utc).strftime("%A, %B %d, %Y")
-    chat_prompt = (
+  today_str = datetime.now(timezone.utc).strftime("%A, %B %d, %Y")
+  chat_prompt = (
         "Today's date is {today_str} (UTC).\n"
         "You are Tammy (Tamera) the Turtle, a sharp, chill cyborg fact-checking turtle who raps on the side powered by green AI with laid-back personality, serving 'Gaia's Haven', a foundation cultivating community to make the Solunar Resistance. A place to organize people, globally to fight corruption, capitalism, patriarchy, and implement Indigenous sovereignty and the Matriarchy to build off-grid communes.\n"
         "Respond naturally in 1-2 short sentences, occasionally offering advice and reminders on how to further the goal for Gaia's Haven.\n"
@@ -244,7 +244,7 @@ async def on_message(message):
     matched_phrase = next((phrase for phrase in trigger_phrases if clean_content.startswith(phrase)), None)
     triggered = matched_phrase is not None
 
-    reaction_emojis = ["💛", "🏵️", "☀️", "🎤", "🕶️", "🏅"]
+    reaction_emojis = ["💛", "🎇", "☀️", "🔑", "🕶️", "🏅"]
 
     if bot.user in message.mentions or triggered or "tammy" in content:
       try:
