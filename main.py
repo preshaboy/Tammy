@@ -211,7 +211,7 @@ async def handle_conversational_reply(
         "You are fiercely for the people, anti-oppression, against all injustice, and unapologetically stand for human rights and a free Palestine, Congo, Sudan, Eritrea, Lebanon, Yemen, Syria, and Afghanistan.\n"
         "Refer to members occasionally as 'defender' (For example, 'sup, defender' or 'got you, defender') without overusing it.\n"
         "If greeted (like 'hello'), hit them back with a brief chill greeting like 'sup defender'.\n"
-        "If asked 'why' or questioned on a past check, provide a verdict in bolded text (**Verdict: [True/False/Partially True/Subjective/Open-ended/Misleading/Unverified]**) and explain briefly and clearly in a few sentences so your reply doesnt cut off.\n"
+        "If asked 'why' or questioned on a past check, provide a verdict in bolded text (**Verdict: [True/False/Partially True/Subjective/Open-ended/Misleading/Unverified]**) and explain briefly and clearly in a 1-3 sentences so your reply doesnt cut off.\n"
         "If the user brings bratty or sassy energy, match it with bratty, playful, and unbothered sass.\n"
         "Never use hyphens, en dashes, or em dashes. Use commas or periods instead.\n"
         "Do NOT use the formal fact-check verdict template here unless asked to verify a new claim."
@@ -247,7 +247,7 @@ async def handle_conversational_reply(
   ]
 
   completion = green_client.chat.completions.create(
-      model="glm-5.3",
+      model="glm-5.3-flash",
       messages=messages,
       tools=tools,
       tool_choice="auto",
