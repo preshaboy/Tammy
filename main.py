@@ -216,20 +216,70 @@ async def handle_conversational_reply(
         "Do NOT use the formal fact-check verdict template here unless asked to verify a new claim."
   )
 
+  tools = [{
+      "type": "function",
+      "function": {
+          "name": "search_web",
+          "description": (
+              "Search the live web via Tavily for current facts, news, data,"
+              " and real-time information."
+          ),
+          "parameters": {
+              "type": "object",
+              "properties": {
+                  "query": {
+                      "type": "string",
+                      "description": "The search query to look up.",
+                  }
+              },
+              "required": ["query"],
+          },
+      },
+  }]
+
+  messages = [
+      {"role": "system", "content": chat_prompt},
+      {
+          "role": "user",
+          "content": f"{context_block}User message: {user_text}",
+      },
+  ]
+
   completion = green_client.chat.completions.create(
       model="glm-5.3",
-      messages=[
-          {"role": "system", "content": chat_prompt},
-          {
-              "role": "user",
-              "content": f"{context_block}User message: {user_text}",
-          },
-      ],
+      messages=messages,
+      tools=tools
+      tool_choice="auto",
       max_tokens=500,
   )
-  return completion.choices[0].message.content.strip()
+  
+  msg = completion.choices[0].message
 
+  # If Tammy decides to search Tavily, run the search and let her answer with the results
+  if getattr(msg, "tool_calls", None):
+    messages.append(msg)
+    for tool_call in msg.tool_calls:
+      if tool_call.function.name == "search_web":
+        args = json.loads(tool_call.function.arguments or "{}")
+        search_query = args.get("query", user_text)
+        search_results = (
+            await fetch_tavily_search(search_query) or "No live results found."
+        )
+        messages.append({
+            "role": "tool",
+            "tool_call_id": tool_call.id,
+            "content": search_results,
+        })
 
+    final_completion = green_client.chat.completions.create(
+        model="glm-5.3",
+        messages=messages,
+        max_tokens=300,
+    )
+    return (final_completion.choices[0].message.content or "").strip()
+
+  return (msg.content or "").strip()
+  
 @bot.event
 async def on_message(message):
     if message.author == bot.user:
