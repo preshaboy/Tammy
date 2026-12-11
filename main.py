@@ -8,6 +8,7 @@ from discord.ext import commands
 import requests
 import urllib.parse
 import aiohttp
+import openai import OpenAI
 import random
 import json
 
