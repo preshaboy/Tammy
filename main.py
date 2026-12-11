@@ -10,7 +10,6 @@ import urllib.parse
 import aiohttp
 import random
 import json
-import datetime import datetime, timezone
 
 TAMMY_ID = 1557954041605132390
 THIBBY_ID = 1560168560867938314  
